@@ -1,5 +1,9 @@
 package com.projeto.apirest.Repository;
 
-public interface ProjetoRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.projeto.apirest.entities.Projeto;
+
+public interface ProjetoRepository extends JpaRepository<Projeto, Long> {
 
 }
