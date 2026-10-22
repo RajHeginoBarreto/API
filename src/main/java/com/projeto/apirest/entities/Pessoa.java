@@ -1,27 +1,27 @@
 package com.projeto.apirest.entities;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-@Entity 
+// Membro da equipe que pode ser responsável por atividades
+@Entity
 public class Pessoa {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
     private String nome;
+
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-	public Pessoa() {
-	}
-
-	public Pessoa(Long id, String nome, String email) {
-		this.id = id;
-		this.nome = nome;
-		this.email = email;
-	}
+    public Pessoa() {
+    }
 
     public Long getId() {
         return id;
@@ -46,8 +46,4 @@ public class Pessoa {
     public void setEmail(String email) {
         this.email = email;
     }
-
-	
-
-
 }
