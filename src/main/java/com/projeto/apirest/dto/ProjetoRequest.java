@@ -11,5 +11,6 @@ public record ProjetoRequest(
         String descricao,
         LocalDate dataInicio,
         LocalDate dataFim,
-        Prioridade prioridade) {
+        Prioridade prioridade,
+        Long responsavelId) {
 }

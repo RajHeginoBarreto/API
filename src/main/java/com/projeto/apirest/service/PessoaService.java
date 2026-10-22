@@ -11,16 +11,20 @@ import com.projeto.apirest.dto.Resultado;
 import com.projeto.apirest.entities.Pessoa;
 import com.projeto.apirest.repository.AtividadeRepository;
 import com.projeto.apirest.repository.PessoaRepository;
+import com.projeto.apirest.repository.ProjetoRepository;
 
 @Service
 public class PessoaService {
 
     private final PessoaRepository pessoaRepository;
     private final AtividadeRepository atividadeRepository;
+    private final ProjetoRepository projetoRepository;
 
-    public PessoaService(PessoaRepository pessoaRepository, AtividadeRepository atividadeRepository) {
+    public PessoaService(PessoaRepository pessoaRepository, AtividadeRepository atividadeRepository,
+            ProjetoRepository projetoRepository) {
         this.pessoaRepository = pessoaRepository;
         this.atividadeRepository = atividadeRepository;
+        this.projetoRepository = projetoRepository;
     }
 
     @Transactional(readOnly = true)
@@ -85,6 +89,9 @@ public class PessoaService {
 
         if (pessoa == null) {
             return Resultado.erro(Resultado.NAO_ENCONTRADO, "Pessoa " + id + " não encontrada");
+        } else if (projetoRepository.existsByResponsavelId(id)) {
+            return Resultado.erro(Resultado.CONFLITO,
+                    "A pessoa é responsável por projetos. Troque o responsável antes de excluí-la.");
         } else if (atividadeRepository.existsByResponsavelId(id)) {
             return Resultado.erro(Resultado.CONFLITO,
                     "A pessoa é responsável por atividades. Troque o responsável antes de excluí-la.");

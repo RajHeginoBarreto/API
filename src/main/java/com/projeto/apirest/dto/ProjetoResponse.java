@@ -2,6 +2,7 @@ package com.projeto.apirest.dto;
 
 import java.time.LocalDate;
 
+import com.projeto.apirest.entities.Pessoa;
 import com.projeto.apirest.entities.Projeto;
 import com.projeto.apirest.entities.enums.Prioridade;
 import com.projeto.apirest.entities.enums.StatusProjeto;
@@ -13,9 +14,12 @@ public record ProjetoResponse(
         LocalDate dataInicio,
         LocalDate dataFim,
         StatusProjeto status,
-        Prioridade prioridade) {
+        Prioridade prioridade,
+        Long responsavelId,
+        String responsavelNome) {
 
     public static ProjetoResponse from(Projeto projeto) {
+        Pessoa responsavel = projeto.getResponsavel();
         return new ProjetoResponse(
                 projeto.getId(),
                 projeto.getNome(),
@@ -23,6 +27,8 @@ public record ProjetoResponse(
                 projeto.getDataInicio(),
                 projeto.getDataFim(),
                 projeto.getStatus(),
-                projeto.getPrioridade());
+                projeto.getPrioridade(),
+                responsavel != null ? responsavel.getId() : null,
+                responsavel != null ? responsavel.getNome() : null);
     }
 }

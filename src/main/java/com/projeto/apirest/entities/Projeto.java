@@ -11,9 +11,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
@@ -42,6 +45,11 @@ public class Projeto {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Prioridade prioridade = Prioridade.MEDIA;
+
+    // Pessoa responsável pelo projeto (opcional); uma pessoa pode ser responsável por vários projetos
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "responsavel_id")
+    private Pessoa responsavel;
 
     // Um projeto possui várias atividades (lado inverso do relacionamento; a FK fica em atividade)
     @OneToMany(mappedBy = "projeto")
@@ -104,6 +112,14 @@ public class Projeto {
 
     public void setPrioridade(Prioridade prioridade) {
         this.prioridade = prioridade;
+    }
+
+    public Pessoa getResponsavel() {
+        return responsavel;
+    }
+
+    public void setResponsavel(Pessoa responsavel) {
+        this.responsavel = responsavel;
     }
 
     public List<Atividade> getAtividades() {

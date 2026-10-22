@@ -51,10 +51,12 @@ if (resultado.temErro()) {
 ## Modelagem
 
 ```
-Projeto 1 ──── N Atividade N ──── 0..1 Pessoa (responsável)
+Pessoa (responsável) 0..1 ──── N Projeto 1 ──── N Atividade N ──── 0..1 Pessoa (responsável)
 ```
 
-**Projeto**: `id`, `nome`*, `descricao`, `dataInicio`*, `dataFim` (prevista), `status`, `prioridade`
+Uma pessoa pode ser responsável por vários projetos e por várias atividades.
+
+**Projeto**: `id`, `nome`*, `descricao`, `dataInicio`*, `dataFim` (prevista), `status`, `prioridade`, `responsavel` (FK)
 **Atividade**: `id`, `nome`*, `descricao`, `dataInicio`*, `dataFim`* (prazo), `status`, `prioridade`, `projeto`* (FK), `responsavel` (FK)
 **Pessoa**: `id`, `nome`*, `email`* (único)
 
@@ -78,7 +80,7 @@ Projeto 1 ──── N Atividade N ──── 0..1 Pessoa (responsável)
    - projeto `EM_ANDAMENTO` só pode ser excluído se não tiver atividades em aberto; projeto `CANCELADO` pode ser excluído;
    - ao excluir um projeto, as atividades dele são excluídas junto;
    - atividade `CONCLUIDA` ou de projeto concluído não pode ser excluída;
-   - pessoa responsável por atividades não pode ser excluída.
+   - pessoa responsável por projetos ou atividades não pode ser excluída.
 6. **Projeto fechado não muda**: projetos `CONCLUIDO` ou `CANCELADO` não podem ser editados nem receber ou alterar atividades (é preciso reabrir, voltando para `EM_ANDAMENTO`).
 7. Novos projetos começam `EM_ANDAMENTO` e novas atividades começam `PENDENTE`; o status só muda pelo endpoint `PATCH .../status`.
 
@@ -111,6 +113,7 @@ Projeto 1 ──── N Atividade N ──── 0..1 Pessoa (responsável)
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/pessoas` / `/pessoas/{id}` | Lista / detalhes |
+| GET | `/pessoas/{id}/projetos` | Projetos sob responsabilidade da pessoa |
 | GET | `/pessoas/{id}/atividades` | Atividades sob responsabilidade da pessoa |
 | POST / PUT / DELETE | `/pessoas`, `/pessoas/{id}` | Cadastro, alteração e remoção |
 
@@ -129,7 +132,7 @@ Projeto 1 ──── N Atividade N ──── 0..1 Pessoa (responsável)
 
 ```http
 POST /projetos
-{ "nome": "Novo site", "descricao": "Site institucional", "dataInicio": "2026-11-01", "dataFim": "2026-12-20", "prioridade": "ALTA" }
+{ "nome": "Novo site", "descricao": "Site institucional", "dataInicio": "2026-11-01", "dataFim": "2026-12-20", "prioridade": "ALTA", "responsavelId": 1 }
 
 POST /atividades
 { "nome": "Layout da home", "dataInicio": "2026-11-03", "dataFim": "2026-11-10", "prioridade": "ALTA", "projetoId": 1, "responsavelId": 1 }

@@ -191,6 +191,30 @@ class ApirestApplicationTests {
         mvc.perform(delete("/pessoas/" + pessoa)).andExpect(status().isConflict());
     }
 
+    @Test
+    void projetoPodeTerUmaPessoaResponsavel() throws Exception {
+        long pessoa = idDe(mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\": \"Bruno\", \"email\": \"bruno@empresa.com\"}"))
+                .andReturn().getResponse().getContentAsString());
+
+        String projeto = "{\"nome\": \"App\", \"dataInicio\": \"" + hoje + "\", \"responsavelId\": " + pessoa + "}";
+        long projetoId = idDe(mvc.perform(post("/projetos").contentType(MediaType.APPLICATION_JSON).content(projeto))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.responsavelId").value(pessoa))
+                .andExpect(jsonPath("$.responsavelNome").value("Bruno"))
+                .andReturn().getResponse().getContentAsString());
+
+        mvc.perform(get("/pessoas/" + pessoa + "/projetos"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(projetoId));
+
+        // Responsável inexistente e exclusão de pessoa que responde por um projeto
+        mvc.perform(post("/projetos").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\": \"X\", \"dataInicio\": \"" + hoje + "\", \"responsavelId\": 99999}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/pessoas/" + pessoa)).andExpect(status().isConflict());
+    }
+
     private long criarProjeto(LocalDate inicio, LocalDate fim) throws Exception {
         String corpo = mvc.perform(post("/projetos").contentType(MediaType.APPLICATION_JSON)
                 .content(projetoJson("Projeto", inicio, fim)))

@@ -11,6 +11,7 @@ import com.projeto.apirest.dto.ProjetoResponse;
 import com.projeto.apirest.dto.Resultado;
 import com.projeto.apirest.dto.ResumoProjetoResponse;
 import com.projeto.apirest.entities.Atividade;
+import com.projeto.apirest.entities.Pessoa;
 import com.projeto.apirest.entities.Projeto;
 import com.projeto.apirest.entities.enums.Prioridade;
 import com.projeto.apirest.entities.enums.StatusAtividade;
@@ -23,10 +24,13 @@ public class ProjetoService {
 
     private final ProjetoRepository projetoRepository;
     private final AtividadeRepository atividadeRepository;
+    private final PessoaService pessoaService;
 
-    public ProjetoService(ProjetoRepository projetoRepository, AtividadeRepository atividadeRepository) {
+    public ProjetoService(ProjetoRepository projetoRepository, AtividadeRepository atividadeRepository,
+            PessoaService pessoaService) {
         this.projetoRepository = projetoRepository;
         this.atividadeRepository = atividadeRepository;
+        this.pessoaService = pessoaService;
     }
 
     @Transactional(readOnly = true)
@@ -38,6 +42,17 @@ public class ProjetoService {
             projetos = projetoRepository.findByStatus(status);
         }
         return projetos.stream().map(ProjetoResponse::from).toList();
+    }
+
+    // Projetos sob responsabilidade de uma pessoa
+    @Transactional(readOnly = true)
+    public Resultado<List<ProjetoResponse>> listarPorResponsavel(Long pessoaId) {
+        if (pessoaService.buscarEntidade(pessoaId) == null) {
+            return Resultado.erro(Resultado.NAO_ENCONTRADO, "Pessoa " + pessoaId + " não encontrada");
+        } else {
+            return Resultado.ok(projetoRepository.findByResponsavelId(pessoaId).stream()
+                    .map(ProjetoResponse::from).toList());
+        }
     }
 
     @Transactional(readOnly = true)
@@ -67,8 +82,16 @@ public class ProjetoService {
             return Resultado.erro(Resultado.CONFLITO, "A data de término não pode ser anterior à data de início");
         }
 
+        Pessoa responsavel = null;
+        if (dados.responsavelId() != null) {
+            responsavel = pessoaService.buscarEntidade(dados.responsavelId());
+            if (responsavel == null) {
+                return Resultado.erro(Resultado.NAO_ENCONTRADO, "Pessoa " + dados.responsavelId() + " não encontrada");
+            }
+        }
+
         Projeto projeto = new Projeto();
-        preencher(projeto, dados);
+        preencher(projeto, dados, responsavel);
         projeto.setStatus(StatusProjeto.EM_ANDAMENTO);
         return Resultado.criado(ProjetoResponse.from(projetoRepository.save(projeto)));
     }
@@ -106,7 +129,15 @@ public class ProjetoService {
             }
         }
 
-        preencher(projeto, dados);
+        Pessoa responsavel = null;
+        if (dados.responsavelId() != null) {
+            responsavel = pessoaService.buscarEntidade(dados.responsavelId());
+            if (responsavel == null) {
+                return Resultado.erro(Resultado.NAO_ENCONTRADO, "Pessoa " + dados.responsavelId() + " não encontrada");
+            }
+        }
+
+        preencher(projeto, dados, responsavel);
         return Resultado.ok(ProjetoResponse.from(projetoRepository.save(projeto)));
     }
 
@@ -213,7 +244,8 @@ public class ProjetoService {
         }
     }
 
-    private void preencher(Projeto projeto, ProjetoRequest dados) {
+    private void preencher(Projeto projeto, ProjetoRequest dados, Pessoa responsavel) {
+        projeto.setResponsavel(responsavel);
         projeto.setNome(dados.nome().trim());
         projeto.setDescricao(dados.descricao());
         projeto.setDataInicio(dados.dataInicio());
