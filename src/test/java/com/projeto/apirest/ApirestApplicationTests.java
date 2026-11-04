@@ -143,6 +143,15 @@ class ApirestApplicationTests {
         mvc.perform(delete("/pessoas/" + pessoa)).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void swaggerEstaDisponivel() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/projetos']").exists())
+                .andExpect(jsonPath("$.paths['/atividades/atrasadas']").exists());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
+
     private ResultActions enviar(MockHttpServletRequestBuilder requisicao, String json) throws Exception {
         return mvc.perform(requisicao.contentType(MediaType.APPLICATION_JSON).content(json));
     }

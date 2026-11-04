@@ -17,7 +17,9 @@ substituindo planilhas e anotações.
    ./mvnw spring-boot:run
    ```
    A API sobe em `http://localhost:8080`. As tabelas são criadas automaticamente.
-3. Testes automatizados (usam H2 em memória, não precisam do PostgreSQL):
+3. Para testar pelo navegador, abra o Swagger em `http://localhost:8080/swagger-ui.html`.
+   Escolha um endpoint, clique em **Try it out**, preencha os dados e clique em **Execute**.
+4. Testes automatizados (usam H2 em memória, não precisam do PostgreSQL):
    ```bash
    ./mvnw test
    ```
