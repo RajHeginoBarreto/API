@@ -1,8 +1,6 @@
 package com.projeto.apirest.entities;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 import com.projeto.apirest.entities.enums.Prioridade;
 import com.projeto.apirest.entities.enums.StatusProjeto;
@@ -11,13 +9,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 
 @Entity
 public class Projeto {
@@ -26,37 +21,25 @@ public class Projeto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false)
     private String nome;
 
-    @Column(length = 500)
     private String descricao;
 
     @Column(nullable = false)
     private LocalDate dataInicio;
 
-    // Data prevista de término (opcional)
+    @Column(nullable = false)
     private LocalDate dataFim;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private StatusProjeto status = StatusProjeto.EM_ANDAMENTO;
+    private StatusProjeto status;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 10)
-    private Prioridade prioridade = Prioridade.MEDIA;
+    private Prioridade prioridade;
 
-    // Pessoa responsável pelo projeto (opcional); uma pessoa pode ser responsável por vários projetos
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "responsavel_id")
+    @ManyToOne
     private Pessoa responsavel;
-
-    // Um projeto possui várias atividades (lado inverso do relacionamento; a FK fica em atividade)
-    @OneToMany(mappedBy = "projeto")
-    private List<Atividade> atividades = new ArrayList<>();
-
-    public Projeto() {
-    }
 
     public Long getId() {
         return id;
@@ -120,13 +103,5 @@ public class Projeto {
 
     public void setResponsavel(Pessoa responsavel) {
         this.responsavel = responsavel;
-    }
-
-    public List<Atividade> getAtividades() {
-        return atividades;
-    }
-
-    public void setAtividades(List<Atividade> atividades) {
-        this.atividades = atividades;
     }
 }

@@ -1,4 +1,3 @@
-# Sobe um PostgreSQL local para a API: docker compose up -d
 services:
   postgres:
     image: postgres:16

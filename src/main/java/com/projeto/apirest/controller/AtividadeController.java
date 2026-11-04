@@ -1,8 +1,8 @@
 package com.projeto.apirest.controller;
 
-import java.net.URI;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +15,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.projeto.apirest.dto.AtividadeRequest;
-import com.projeto.apirest.dto.AtividadeResponse;
-import com.projeto.apirest.dto.ErroResponse;
-import com.projeto.apirest.dto.Resultado;
-import com.projeto.apirest.dto.StatusAtividadeRequest;
+import com.projeto.apirest.dto.AtividadeDTO;
+import com.projeto.apirest.entities.Atividade;
 import com.projeto.apirest.entities.enums.StatusAtividade;
 import com.projeto.apirest.service.AtividadeService;
 
@@ -27,77 +24,80 @@ import com.projeto.apirest.service.AtividadeService;
 @RequestMapping("/atividades")
 public class AtividadeController {
 
-    private final AtividadeService atividadeService;
+    @Autowired
+    private AtividadeService atividadeService;
 
-    public AtividadeController(AtividadeService atividadeService) {
-        this.atividadeService = atividadeService;
-    }
-
-    // GET /atividades ou /atividades?status=PENDENTE (pendentes) / ?status=CONCLUIDA (concluídas)
     @GetMapping
-    public List<AtividadeResponse> listar(@RequestParam(required = false) StatusAtividade status) {
-        return atividadeService.listar(status);
+    public List<Atividade> listar(@RequestParam(required = false) StatusAtividade status) {
+        if (status == null) {
+            return atividadeService.listar();
+        }
+        return atividadeService.listarPorStatus(status);
     }
 
-    // Consulta específica: atividades atrasadas ordenadas por prioridade
     @GetMapping("/atrasadas")
-    public List<AtividadeResponse> listarAtrasadas() {
+    public List<Atividade> listarAtrasadas() {
         return atividadeService.listarAtrasadas();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Object> buscarPorId(@PathVariable Long id) {
-        Resultado<AtividadeResponse> resultado = atividadeService.buscarPorId(id);
-        if (resultado.temErro()) {
-            return ResponseEntity.status(resultado.getStatus())
-                    .body(new ErroResponse(resultado.getStatus(), resultado.getErro()));
-        } else {
-            return ResponseEntity.ok(resultado.getDados());
+        Atividade atividade = atividadeService.buscarPorId(id);
+        if (atividade == null) {
+            return ResponseEntity.status(404).body("Atividade não encontrada");
         }
+        return ResponseEntity.ok(atividade);
     }
 
     @PostMapping
-    public ResponseEntity<Object> criar(@RequestBody AtividadeRequest dados) {
-        Resultado<AtividadeResponse> resultado = atividadeService.criar(dados);
-        if (resultado.temErro()) {
-            return ResponseEntity.status(resultado.getStatus())
-                    .body(new ErroResponse(resultado.getStatus(), resultado.getErro()));
-        } else {
-            AtividadeResponse criada = resultado.getDados();
-            return ResponseEntity.created(URI.create("/atividades/" + criada.id())).body(criada);
+    public ResponseEntity<Object> criar(@RequestBody AtividadeDTO dto) {
+        String erro = atividadeService.validar(dto);
+        if (erro != null) {
+            return ResponseEntity.status(400).body(erro);
         }
+        return ResponseEntity.status(201).body(atividadeService.criar(dto));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Object> atualizar(@PathVariable Long id, @RequestBody AtividadeRequest dados) {
-        Resultado<AtividadeResponse> resultado = atividadeService.atualizar(id, dados);
-        if (resultado.temErro()) {
-            return ResponseEntity.status(resultado.getStatus())
-                    .body(new ErroResponse(resultado.getStatus(), resultado.getErro()));
-        } else {
-            return ResponseEntity.ok(resultado.getDados());
+    public ResponseEntity<Object> atualizar(@PathVariable Long id, @RequestBody AtividadeDTO dto) {
+        Atividade atividade = atividadeService.buscarPorId(id);
+        if (atividade == null) {
+            return ResponseEntity.status(404).body("Atividade não encontrada");
         }
+
+        String erro = atividadeService.validarAtualizacao(atividade, dto);
+        if (erro != null) {
+            return ResponseEntity.status(400).body(erro);
+        }
+        return ResponseEntity.ok(atividadeService.atualizar(atividade, dto));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Object> alterarStatus(@PathVariable Long id, @RequestBody StatusAtividadeRequest dados) {
-        Resultado<AtividadeResponse> resultado = atividadeService.alterarStatus(id, dados.status());
-        if (resultado.temErro()) {
-            return ResponseEntity.status(resultado.getStatus())
-                    .body(new ErroResponse(resultado.getStatus(), resultado.getErro()));
-        } else {
-            return ResponseEntity.ok(resultado.getDados());
+    public ResponseEntity<Object> alterarStatus(@PathVariable Long id, @RequestParam StatusAtividade status) {
+        Atividade atividade = atividadeService.buscarPorId(id);
+        if (atividade == null) {
+            return ResponseEntity.status(404).body("Atividade não encontrada");
         }
+
+        String erro = atividadeService.validarStatus(atividade);
+        if (erro != null) {
+            return ResponseEntity.status(400).body(erro);
+        }
+        return ResponseEntity.ok(atividadeService.alterarStatus(atividade, status));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Object> excluir(@PathVariable Long id) {
-        Resultado<Void> resultado = atividadeService.excluir(id);
-        if (resultado.temErro()) {
-            return ResponseEntity.status(resultado.getStatus())
-                    .body(new ErroResponse(resultado.getStatus(), resultado.getErro()));
-        } else {
-            return ResponseEntity.noContent().build();
+        Atividade atividade = atividadeService.buscarPorId(id);
+        if (atividade == null) {
+            return ResponseEntity.status(404).body("Atividade não encontrada");
         }
+
+        String erro = atividadeService.validarExclusao(atividade);
+        if (erro != null) {
+            return ResponseEntity.status(400).body(erro);
+        }
+        atividadeService.excluir(atividade);
+        return ResponseEntity.status(204).build();
     }
 }

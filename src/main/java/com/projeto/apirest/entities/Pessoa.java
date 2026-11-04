@@ -6,7 +6,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
-// Membro da equipe que pode ser responsável por atividades
 @Entity
 public class Pessoa {
 
@@ -14,14 +13,11 @@ public class Pessoa {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false)
     private String nome;
 
-    @Column(nullable = false, unique = true, length = 150)
+    @Column(nullable = false)
     private String email;
-
-    public Pessoa() {
-    }
 
     public Long getId() {
         return id;
